@@ -19,3 +19,10 @@ version = "0.1.0"
 dependencies = [
  "film",
 ]
+
+[[package]]
+name = "no-gpu"
+version = "0.1.0"
+dependencies = [
+ "film",
+]

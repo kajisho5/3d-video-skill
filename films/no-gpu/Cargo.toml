@@ -1,0 +1,14 @@
+[package]
+name = "no-gpu"
+description = "The film for X: cut to a dubstep song"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+film = { path = "../../engine" }
+
+[lints]
+workspace = true
