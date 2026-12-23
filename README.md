@@ -29,6 +29,10 @@ No Blender, no account, no API key.</p>
 
 <p align="center"><sub>One frame of the example, <a href="films/hello/src/main.rs">films/hello</a>, as the program drew it.</sub></p>
 
+https://github.com/user-attachments/assets/8a1a1836-d524-4bbd-9de4-cb3c6d42224d
+
+<p align="center"><sub>The whole example: 14 seconds, without sound.</sub></p>
+
 ## Getting started
 
 You need [Claude Code](https://code.claude.com/docs), [Rust](https://rustup.rs) 1.88 or newer, ffmpeg, curl and unzip, on Linux (x86-64) or a Mac with

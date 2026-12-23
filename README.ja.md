@@ -29,6 +29,10 @@ Blenderもアカウント登録もAPIキーも要りません。</p>
 
 <p align="center"><sub>見本（<a href="films/hello/src/main.rs">films/hello</a>）の1コマ。プログラムが描いたままの絵です。</sub></p>
 
+https://github.com/user-attachments/assets/8a1a1836-d524-4bbd-9de4-cb3c6d42224d
+
+<p align="center"><sub>見本の全編。14秒、音はありません。</sub></p>
+
 ## 使い始め
 
 必要なものは、[Claude Code](https://code.claude.com/docs)、[Rust](https://rustup.rs) 1.88以降、ffmpeg、curl、unzipです。Linux（x86-64）か、AppleシリコンのMacで動きます。
