@@ -1,0 +1,13 @@
+[package]
+name = "brand"
+description = "The icon of this repository, drawn by its own engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+film = { path = "../engine" }
+
+[lints]
+workspace = true

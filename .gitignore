@@ -1,0 +1,7 @@
+/target
+/assets/light
+/assets/surfaces
+/assets/denoiser
+out/
+__pycache__/
+.DS_Store

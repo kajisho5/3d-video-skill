@@ -1,0 +1,3 @@
+# The program is built for the computer it is built on: with AVX2 light is followed much faster.
+[build]
+rustflags = ["-C", "target-cpu=native"]

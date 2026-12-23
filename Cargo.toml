@@ -1,0 +1,25 @@
+[workspace]
+resolver = "2"
+members = ["engine", "brand", "films/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/kajisho5/3d-video-skill"
+
+# (the renderer's inner functions take what they need one by one: gathering it into structs costs speed)
+[workspace.lints.clippy]
+too_many_arguments = "allow"
+type_complexity = "allow"
+needless_range_loop = "allow"
+many_single_char_names = "allow"
+
+# (without optimisation a picture takes minutes: `cargo run` and `cargo test` are fast too)
+[profile.dev]
+opt-level = 3
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+panic = "abort"
