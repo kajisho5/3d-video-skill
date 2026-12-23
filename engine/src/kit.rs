@@ -274,10 +274,12 @@ impl Scene {
     pub fn lamp(&mut self, at: V3, to: V3, wide: f32, high: f32, light: V3) {
         let ahead = (to - at).norm();
         let (u, w) = frame(ahead);
-        let flat = if u.y.abs() < w.y.abs() { (u, w) } else { (w, u) };
+        // (the wide side lies as level as it can; turned round, or the lamp would shine backwards)
+        let flat = if u.y.abs() < w.y.abs() { (u, w) } else { (w, u * -1.) };
         self.lights.push(Light { p: at, u: flat.0 * (wide * 0.5), v: flat.1 * (high * 0.5), e: light, two: false, see: false, vol: 0., soft: 0.75 })
     }
-    /// A small light that is not seen itself: for what `glow`s.
+    /// A small square light that is not seen itself, for what `glow`s: it shines to the front and to the back (along z), not to its sides, up or down.
+    /// What it gives grows with `light` and with the square of `size`.
     pub fn bulb(&mut self, at: V3, size: f32, light: V3) {
         self.lights.push(Light { p: at, u: V3::X * size, v: V3::Y * size, e: light, two: true, see: false, vol: 0., soft: 0. })
     }
@@ -296,6 +298,16 @@ mod tests {
     use super::*;
     fn kit() -> Kit {
         Kit::new(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../assets"), Path::new("."), 1080.)
+    }
+    #[test]
+    fn a_lamp_shines_where_it_is_pointed() {
+        let mut s = Scene::new(crate::motion::camera(V3::Z, V3::O, 30.));
+        for i in 0..500 {
+            let to = if i == 0 { v(0., -1., 0.) } else { hv(i) };
+            s.lamp(V3::O, to, 1., 0.5, V3::ONE);
+            let l = s.lights.pop().unwrap();
+            assert!(l.u.cross(l.v).norm().dot(to.norm()) > 0.999, "{to:?}");
+        }
     }
     #[test]
     #[should_panic(expected = "the typeface has no 'う' (in \"う\")")]
