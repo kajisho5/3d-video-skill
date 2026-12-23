@@ -1,0 +1,92 @@
+---
+name: 3d-video-skill
+description: 'Makes 3D films from code with ray-traced light, on an ordinary computer: no GPU, no Blender, no account, no cost. Heavy letters, numbers and objects of enamel, steel, gold, glass, rust and stone that fall, land and roll, cut to the beat of a song and written to an MP4. Use whenever the user wants a 3D video, a teaser, trailer, launch or promo film, an opening title, a logo or number animation in 3D, or a product film for X, YouTube or a screen on stage, and also when they ask for a "cinematic" or "photorealistic" video made from code, or for a frame of one as a picture. Not for editing footage, for people or characters, or for showing existing 3D models.'
+license: MIT
+compatibility: Linux on x86-64, or a Mac with Apple silicon. Needs Rust, ffmpeg, curl and unzip; 120 MB are fetched once.
+---
+
+# 3d-video-skill
+
+A film is a small Rust program: it makes its shapes once and gives, for any moment, the scene to be drawn. The engine follows
+light through that scene, frame by frame, on the processor. You write the film; there is nothing to click.
+
+All commands run in this skill's folder, `${CLAUDE_SKILL_DIR}`. If `assets/light/` has no `.hdr` files, run `./setup.sh` first: it
+says what is missing. Without its light, surfaces and denoiser everything still runs, but looks plain and grainy.
+
+## Say first what it cannot do
+
+- It is slow: a second of film takes minutes (see [Time](#time)). Say how long the film will take before you draw it.
+- Shapes are boxes, balls, discs, words, extruded outlines and things turned on a lathe. No people, no loaded 3D models, no cloth or water.
+- It makes no music. Ask for a song the user may use, or make the film silent.
+- The typefaces that come with it have Latin letters only. Others, Japanese too, take one command: see "Typefaces" in
+  [references/scenes.md](references/scenes.md).
+
+## Steps
+
+1. **Collect the facts.** What is the film for, where will it be shown, which words and numbers must be in it? Numbers are measured
+   ones, from the user or their files. Do not invent, round up or decorate them. Ask only for what you cannot find out.
+2. **Find the beat.** `cargo run --release -p hello -- beats song.mp3` prints the tempo, where bars begin and how strong each is.
+   A shot belongs where the strength changes. Which beat begins a bar is a guess: if the numbers look a beat off, say so and let the
+   user listen. Without a song choose a tempo all the same (150 beats a minute: a bar is 1.6 s) and cut to that.
+3. **Write a table of shots** before any code: bars and seconds, what is seen, the one surprise, the beat it falls on, the words. Every
+   shot lasts whole bars. A thing of one shot should lead into the next: it rolls on, falls through, becomes something else.
+4. **Copy the example:** `cp -r films/hello films/my-film`, then set `name = "my-film"` in its `Cargo.toml`. From here on the film is
+   `cargo run --release -p my-film -- <command>`. Read `films/hello/src/main.rs` (short, all you need to begin) and
+   [references/scenes.md](references/scenes.md) (every shape, material, light, movement and setting).
+5. **Write a shot, then look at it.** `still 2.6,3.1 --size 540x540 --rays 3` draws those moments of the film to `films/my-film/out/`.
+   Open the pictures and look: is the subject large, is anything cut off or hidden, do dark things stand out from the floor, are the
+   words clear of the subject? Repair, look again, go on to the next shot. `sheet --size 360x360 --rays 4` shows all shots on one picture.
+6. **Run `check`** until it says "nothing wrong". It finds words that are too small for a phone, gone too soon or at the edge, and things
+   that appear inside a frame. It cannot see whether a picture is good.
+7. **Draw a draft:** `render --size 540x540 --rays 3 --song song.mp3`. Look at several frames in a row round every blow
+   (`still` with moments 0.03 s apart), as stills hide bad movement. Show the user the draft and say that it is coarse on purpose.
+8. **Draw the film:** `render --song song.mp3`, in the background; it prints how many minutes are left. Long films go faster on
+   GitHub's machines: see [references/github.md](references/github.md).
+9. **Check the file, not the plan:** length and size with `ffprobe`, and some frames taken from the MP4 itself, the last one too.
+
+## What makes a film good
+
+1. Things have weight. They fall, bounce, swing back and come to rest. Nothing moves at an even speed.
+2. One surprise in a shot. Shots change with a bar, blows fall on a beat.
+3. One colour. Everything else is black, white, steel and stone.
+4. Only measured numbers, never improved. Give numbers that are compared more time.
+5. Surfaces that hold up close to the camera: `enamel`, `stone`, `brushed`, not `plain` boxes.
+6. Words a phone can show: few in a line, large ones a word or three.
+7. Rest at the end: at least 8 seconds after the last blow, each line there long enough to be read twice, then slowly dark, and about a
+   second of silent black.
+8. For X, a square (1080x1080) shows largest on a phone. Keep the bottom edge and the corners free: the player's buttons are there.
+9. Look at every picture before you go on. Stopped anywhere, a film should be a poster.
+10. No names or logos of others as if they were the user's.
+
+## Commands
+
+| | |
+|---|---|
+| `still <seconds,...>` | pictures at these moments of the film |
+| `sheet [each]` | some moments of every shot on one picture (3 each) |
+| `check` | what is wrong with words and movement; ends with 1 if anything is |
+| `render` | the film; `--from` and `--to` for a part of it |
+| `beats <song>` | tempo, bars and their strength |
+| `plan`, `pieces`, `join` | the film in parts, for many machines |
+
+`--size 1920x1080`, `--fps 30`, `--rays 6` (3 for a draft, up to 12 for a film), `--fine 0.5` (light for a quarter of the pixels: four times as
+fast, softer), `--song <file>`, `-o <file or folder>`. Without a command the program prints all of this.
+
+## Time
+
+Measured with the example on 4 cores of a 2.1 GHz Xeon:
+
+| | one frame | a minute of film at 30 frames a second |
+|---|---|---|
+| 1080x1080, 6 rays | 7.6 s | about 3 h 50 min |
+| 540x540, 3 rays (draft) | 1.5 s | about 45 min |
+
+More cores help in proportion. Measure the film at hand with `render --from 2 --to 2.5` before you promise a time.
+
+## What goes wrong
+
+- **A thing appears or vanishes inside a shot.** Both ends of the open shutter must hold the same things in the same order. Keep the thing
+  in the scene from the start and move it out of sight (`v(0., -9., 0.)`).
+- **A frame differs from one drawing to the next.** Shots are functions of time alone: no counters, no clock, no random numbers but `hf2(i, seed)`.
+- **"the typeface has no ..."** The letter is missing. Make a typeface that has it with `tools/fonts.py`.
+- **All is dark.** The scene has no `studio` and no `lamps`, or the subject is black on black: turn the room (`studio`'s last number) until an edge shines.
