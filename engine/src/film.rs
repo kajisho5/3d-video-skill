@@ -1,5 +1,5 @@
 //! The program a film becomes: pictures of it, a check of it, the whole film, or pieces of it for many machines.
-use crate::{kit::*, maps::Maps, post::*, rt::*, settle::*};
+use crate::{beats, kit::*, maps::Maps, post::*, rt::*, settle::*};
 use std::collections::VecDeque;
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -17,6 +17,7 @@ render                 the film                                       out/film.m
 plan <machines>        deals the film out to machines: JSON, for `pieces`
 pieces <a-b> ...       those frames, each piece a file of its own     out/pieces/00000.mkv
 join <folder>          one film from pieces                           out/film.mp4
+beats <song>           how fast a song is, where its bars begin and how strong each is
 
 -o <file or folder>    where to write
 --size 1080x1080       how large the picture is
@@ -25,7 +26,9 @@ join <folder>          one film from pieces                           out/film.m
 --fine 1               0.5 follows it for every second pixel each way: four times as fast, and softer
 --song <file>          the sound of the film
 --from 0  --to <end>   only this part (seconds; for `render`)
---threads <all>";
+--threads <all>
+--bpm, --first <s>     for `beats`: the tempo, and where the first bar begins, if you know better
+--count 4              for `beats`: beats in a bar";
 
 /// How long the shutter stays open, in parts of a frame.
 const SHUTTER: f32 = 0.55;
@@ -44,11 +47,15 @@ struct Options {
     to: Option<f32>,
     out: Option<PathBuf>,
     threads: usize,
+    bpm: Option<f32>,
+    first: Option<f32>,
+    count: usize,
     words: Vec<String>,
 }
 fn options(args: impl Iterator<Item = String>) -> Result<Options, String> {
     let all = std::thread::available_parallelism().map_or(4, |n| n.get());
-    let mut o = Options { size: (1080, 1080), fps: 30., rays: 6, fine: 1., song: None, from: None, to: None, out: None, threads: all, words: vec![] };
+    let mut o =
+        Options { size: (1080, 1080), fps: 30., rays: 6, fine: 1., song: None, from: None, to: None, out: None, threads: all, bpm: None, first: None, count: 4, words: vec![] };
     let mut args = args;
     fn read<T: std::str::FromStr>(name: &str, x: &str) -> Result<T, String> {
         x.parse().map_err(|_| format!("{name} {x}: a number was expected"))
@@ -75,6 +82,9 @@ fn options(args: impl Iterator<Item = String>) -> Result<Options, String> {
             "--from" => o.from = Some(read(&a, &x)?),
             "--to" => o.to = Some(read(&a, &x)?),
             "--threads" => o.threads = read::<usize>(&a, &x)?.max(1),
+            "--bpm" => o.bpm = Some(read::<f32>(&a, &x)?.clamp(20., 400.)),
+            "--first" => o.first = Some(read::<f32>(&a, &x)?.max(0.)),
+            "--count" => o.count = read::<usize>(&a, &x)?.max(1),
             _ => return Err(format!("{a}: no such option")),
         }
     }
@@ -247,6 +257,15 @@ fn strings(a: &[&str]) -> Vec<String> {
     a.iter().map(|x| x.to_string()).collect()
 }
 
+/// How many seconds a line takes to read, as subtitles are timed: three words a second, or four characters
+/// where words are not set apart (Japanese, Chinese).
+fn reading(text: &str) -> f32 {
+    let joined = |c: char| matches!(c, '\u{3005}'..='\u{3007}' | '\u{3040}'..='\u{30FF}' | '\u{3400}'..='\u{9FFF}' | '\u{F900}'..='\u{FAFF}' | '\u{20000}'..='\u{3FFFF}');
+    let characters = text.chars().filter(|c| joined(*c)).count() as f32;
+    let words = text.split(|c: char| c.is_whitespace() || joined(c)).filter(|w| w.contains(char::is_alphanumeric)).count() as f32;
+    words / 3. + characters / 4.
+}
+
 /// What is wrong with a film, in words; empty if nothing is.
 fn check(f: &Film) -> Vec<String> {
     let mut wrong = vec![];
@@ -275,9 +294,9 @@ fn check(f: &Film) -> Vec<String> {
             wrong.push(format!("{name}: a thing or a lamp comes or goes inside a frame at {t:.2} s, so that frame is not blurred. Keep it in the scene and move it out of sight"));
         }
         for (s, frames) in lines {
-            let (there, words) = (frames as f32 / f.o.fps, s.text.split_whitespace().count() as f32);
-            // (three words a second, as subtitles are timed, and half a second to find them)
-            let needed = 0.5 + words / 3.;
+            let there = frames as f32 / f.o.fps;
+            // (and half a second to find them)
+            let needed = 0.5 + reading(&s.text);
             if there < needed {
                 wrong.push(format!("{name}: {:?} is there for {there:.1} s; reading it takes {needed:.1} s", s.text));
             }
@@ -317,6 +336,11 @@ pub fn run(folder: &str, kit: fn(&mut Kit), shots: &[Shot]) {
     let folder = Path::new(folder);
     let o = options(std::env::args().skip(1)).unwrap_or_else(|e| fail(&e));
     let Some(what) = o.words.first().cloned() else { return println!("{HELP}") };
+    if what == "beats" {
+        let Some(song) = o.words.get(1) else { fail("beats: of which song?") };
+        let found = beats::listen(song).and_then(|x| beats::analyse(&x, o.bpm, o.first, o.count).map_err(|e| format!("{song}: {e}")));
+        return print!("{}", beats::tell(&found.unwrap_or_else(|e| fail(&e)), o.count));
+    }
     let assets = std::env::var("FILM_ASSETS").map_or_else(|_| Path::new(env!("CARGO_MANIFEST_DIR")).join("../assets"), PathBuf::from);
     let mut k = Kit::new(&assets, folder, 1080. * o.size.0 as f32 / o.size.1 as f32);
     kit(&mut k);
@@ -484,6 +508,13 @@ mod tests {
             assert_eq!(wrong.iter().filter(|w| w.starts_with("bad: ") && w.contains(part)).count(), 1, "{part}: {wrong:#?}");
         }
         assert_eq!(wrong.len(), 4, "{wrong:#?}");
+    }
+    #[test]
+    fn reading_takes_as_long_in_japanese_as_it_does() {
+        assert_eq!(reading("Read me."), 2. / 3.);
+        assert_eq!(reading("Copy it - now."), 1.);
+        assert_eq!(reading("光を一本ずつ追いかける。"), 11. / 4.);
+        assert_eq!(reading("GPUなし、3D動画。"), 2. / 3. + 4. / 4.);
     }
     #[test]
     fn a_piece_has_the_same_frames_as_the_whole() {

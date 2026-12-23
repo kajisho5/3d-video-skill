@@ -2,6 +2,7 @@
 //!
 //! A film is a crate of its own (see films/hello): it makes its shapes once (`Kit`), names its shots, and each shot
 //! is a function of time that gives a `Scene`. `film::run!` turns that into a program with `still`, `sheet`, `check` and `render`.
+pub mod beats;
 pub mod bvh;
 pub mod film;
 pub mod font;

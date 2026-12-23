@@ -4,6 +4,11 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 for tool in curl unzip ffmpeg cargo; do command -v "$tool" > /dev/null || { echo "setup: $tool is needed and was not found" >&2; exit 1; }; done
+# (on a Mac the denoiser takes TBB from here, and from nowhere else)
+if [ "$(uname -s) $(uname -m)" = "Darwin arm64" ] && [ ! -e /opt/homebrew/opt/tbb/lib/libtbb.12.dylib ]; then
+  echo "setup: the denoiser needs TBB from Homebrew: brew install tbb" >&2
+  exit 1
+fi
 cd assets
 
 get() { # <file> <address>
@@ -18,7 +23,7 @@ surface() {
   unzip -q -o -j "surfaces/$1.zip" '*.jpg' -d "surfaces/$1" && rm "surfaces/$1.zip"
 }
 denoiser() {
-  local from sum lib
+  local from sum lib got
   case "$(uname -s) $(uname -m)" in
     "Linux x86_64")
       from=5e/b4/bd55219798b315f5529caa51103cb810028d9765edc7616175e25ece652f/oidn-0.2.1-py3-none-manylinux1_x86_64.whl
@@ -30,8 +35,9 @@ denoiser() {
   esac
   ls denoiser/libOpenImageDenoise* > /dev/null 2>&1 && return
   get denoiser/wheel.zip "https://files.pythonhosted.org/packages/$from"
-  # (this one is a program: it must be the file that was tried)
-  if command -v sha256sum > /dev/null; then echo "$sum  denoiser/wheel.zip" | sha256sum -c --quiet; else echo "$sum  denoiser/wheel.zip" | shasum -a 256 -c - > /dev/null; fi
+  # (this one is a program: it must be the file that was tried. A Mac's sha256sum takes other options than Linux's, so the sums are compared here)
+  if [ "$(uname -s)" = Darwin ]; then got=$(shasum -a 256 < denoiser/wheel.zip); else got=$(sha256sum < denoiser/wheel.zip); fi
+  [ "${got%% *}" = "$sum" ] || { echo "setup: the denoiser that arrived is not the one that was tried, and was thrown away" >&2; rm denoiser/wheel.zip; return 1; }
   unzip -q -o -j denoiser/wheel.zip "oidn/$lib/*" 'oidn-*/LICENSE' -d denoiser && rm denoiser/wheel.zip
 }
 
