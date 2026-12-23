@@ -101,6 +101,8 @@ whole example (14.4 seconds, 1080x1080) in 12 minutes.
 Drawing uses no tokens, however long the film is. Writing it does. The same request, a six second teaser in which a date falls in, went once to a Claude
 with this skill and once to one without it. Both were the same model, new to the task, and stopped at a coarse draft of 540x540:
 
+![The two drafts side by side: with the skill on the left, without it on the right](docs/images/compare.webp)
+
 | | With the skill | Without it |
 |---|---|---|
 | Tokens written | 31,000 | 77,000 |
