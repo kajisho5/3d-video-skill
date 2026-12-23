@@ -40,6 +40,8 @@ jobs:
             assets/surfaces
             assets/denoiser
           key: assets-${{ runner.os }}-${{ hashFiles('setup.sh') }}
+          # (setup.sh fetches only what is missing: its servers do not answer every machine)
+          restore-keys: assets-${{ runner.os }}-
       - run: ./setup.sh
       - run: cargo fmt --check
       - run: cargo clippy --all-targets -- -D warnings

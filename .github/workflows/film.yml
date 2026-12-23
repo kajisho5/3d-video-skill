@@ -54,6 +54,8 @@ jobs:
             assets/surfaces
             assets/denoiser
           key: assets-${{ runner.os }}-${{ hashFiles('setup.sh') }}
+          # (setup.sh fetches only what is missing: its servers do not answer every machine)
+          restore-keys: assets-${{ runner.os }}-
       - run: ./setup.sh
       # (one program for all machines, whose processors are not all the same)
       - run: cargo build --release -p "$FILM"
@@ -100,6 +102,8 @@ jobs:
             assets/surfaces
             assets/denoiser
           key: assets-${{ runner.os }}-${{ hashFiles('setup.sh') }}
+          # (setup.sh fetches only what is missing: its servers do not answer every machine)
+          restore-keys: assets-${{ runner.os }}-
       - run: ./setup.sh
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
