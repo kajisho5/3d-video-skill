@@ -154,12 +154,16 @@ Not tried does not mean that it fails: nobody has looked yet. If you do, [tell u
 
 ## Drawing on GitHub's machines
 
-This also works from a phone. In a public repository it is free, with up to 20 machines at once.
+Twenty machines drew 22 seconds of `films/no-gpu` (1080x1080) in 9 minutes. It works from a phone too, and is free in a public repository.
+
+**Only for films about the project of the repository**, such as its introduction: GitHub's [terms](https://docs.github.com/en/site-policy/github-terms/github-terms-for-additional-products-and-features#actions)
+do not allow its machines for anything else. Draw films for clients or events on your own computer.
 
 1. Fork this repository, and switch Actions on in your fork (the **Actions** tab asks once).
 2. Put your film into `films/`, or let Claude do it.
 3. **Actions** → **film** → **Run workflow**: the film's name, how many machines, the size.
-4. The film is at the end of that run's page, under **Artifacts**.
+4. The film is at the end of that run's page, under **Artifacts**. With **draft** switched on it is also left in a draft release, which only
+   you see: a Claude in the cloud fetches it from there, adds the sound and hands it to you.
 
 Everything in a public repository can be seen by anyone, a song too. How to add the sound at home: [references/github.md](references/github.md).
 

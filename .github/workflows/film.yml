@@ -1,5 +1,6 @@
 # Draws a film of this repository on many of GitHub's machines at once: Actions -> film -> Run workflow.
 # The film is at the end of the run's page, under Artifacts.
+# GitHub's terms allow its machines for the project of the repository only: draw other films on your own computer (references/github.md).
 name: film
 on:
   workflow_dispatch:
@@ -27,6 +28,11 @@ on:
       song:
         description: The sound, a file of this repository (empty for none)
         default: ''
+        required: false
+      draft:
+        description: Leave the film in a draft release too, where a Claude in the cloud can fetch it
+        type: boolean
+        default: false
         required: false
 permissions:
   contents: read
@@ -152,3 +158,20 @@ jobs:
           # (the film itself, not a .zip: a phone plays it at once)
           archive: false
           retention-days: 30
+  # (Artifacts lie on servers that a cloud machine may not be allowed to reach; the files of a release it can fetch with the GitHub API.
+  # Only those who may write to the repository see a draft.)
+  hand-over:
+    if: inputs.draft
+    needs: join
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ inputs.film }}.mp4
+      - run: gh release create "film-$GITHUB_RUN_ID" "$FILM.mp4" --draft --title "$FILM (to be fetched, then deleted)" --notes "Drawn by $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

@@ -75,7 +75,7 @@ referred to. Effort (small, medium, large) is a guess.
 
 | | Idea | Why, and what to watch | Effort |
 |---|---|---|---|
-| 20 | From a phone: ask, 20 of GitHub's machines draw, the film comes back | Artifacts could not be fetched from Claude's cloud machine; files of a release may. A song must stay private | medium |
+| 20 | From a phone: ask, 20 of GitHub's machines draw, the film comes back | Fetching works since `film.yml` can leave the film in a draft release; what is missing is one step from request to film. GitHub's terms allow this only for films about the repository's own project. A song must stay private | medium |
 | 21 | A page to try it in the browser | The engine has no libraries, so WebAssembly is thinkable. Not tried; slow | large |
 | 22 | A page of examples: this request gave this film | | small |
 | 23 | Codex, Gemini CLI and others | They read `SKILL.md` by their documents. Not tried | medium |
