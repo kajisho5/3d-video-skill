@@ -43,8 +43,15 @@ says what is missing. Without its light, surfaces and denoiser everything still 
    that appear inside a frame. It cannot see whether a picture is good.
 7. **Draw a draft:** `render --size 540x540 --rays 3 --song song.mp3` (without `--song` it is silent), in the background: 6 s take about 3 minutes. Look at several frames in a row round every blow
    (`still` with moments 0.03 s apart), as stills hide bad movement. Show the user the draft and say that it is coarse on purpose.
-8. **Draw the film:** `render --song song.mp3`, in the background; it prints how many minutes are left. Long films go faster on
-   GitHub's machines (14 s of film in 12 minutes on ten of them): see [references/github.md](references/github.md).
+8. **Draw the film, and choose where before you begin.**
+   - **A film about the project of its own repository** (its introduction, README, release) **and longer than about 10 s: GitHub's machines
+     first.** Twenty drew 22 s of film in 9 minutes, free of charge in a public repository. You need a repository of the user's that you may
+     push to and start workflows in. The film's code becomes public there, so ask once before the first push, and never push a song: the
+     film is drawn silent and you add the sound afterwards. How: [references/github.md](references/github.md).
+   - **Every other film** (for a client, an event, a private wish) **and short ones: here.** `render --song song.mp3`, in the background; it
+     prints how many minutes are left. GitHub's terms allow its machines only for the software project of the repository
+     ([terms](https://docs.github.com/en/site-policy/github-terms/github-terms-for-additional-products-and-features#actions)).
+     Several computers of the user's own can share the work with `plan`, `pieces` and `join`.
 9. **Check the file, not the plan:** length and size with `ffprobe`, and some frames taken from the MP4 itself, the last one too.
 
 ## What makes a film good

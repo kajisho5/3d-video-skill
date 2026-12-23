@@ -3,6 +3,9 @@
 ## Unreleased
 
 - The README says how many tokens a film took with the skill and without it, and shows both films side by side.
+- `SKILL.md` says where to draw a film: one about the repository's own project on GitHub's machines, every other one on your own computer.
+  GitHub's terms allow its machines for nothing else; the README says so too.
+- `film.yml` can leave the film in a draft release (`draft`), where a Claude in the cloud can fetch it.
 
 ## 0.1.0 - 2026-12-23
 
