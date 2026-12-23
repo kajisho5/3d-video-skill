@@ -38,7 +38,7 @@ pub fn listen(song: &str) -> Result<Vec<f32>, String> {
     if !o.status.success() {
         return Err(format!("ffmpeg cannot read the sound of {song}: {}", String::from_utf8_lossy(&o.stderr).trim()));
     }
-    Ok(o.stdout.chunks_exact(4).map(|b| f32::from_le_bytes([b[0], b[1], b[2], b[3]])).collect())
+    Ok(o.stdout.as_chunks::<4>().0.iter().map(|b| f32::from_le_bytes(*b)).collect())
 }
 
 /// What is left of a sound above or below a pitch: 12 decibels less for each octave beyond it.
