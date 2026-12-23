@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 - 2026-12-23
 
 The first version.
 
@@ -10,4 +10,4 @@ The first version.
 - `tools/fonts.py`: any typeface for words and solid letters, Japanese too.
 - The example `films/hello`, and the skill itself: `SKILL.md` with `references/`.
 - `films/no-gpu`: a film of 46 seconds with 33 shots, cut to a dubstep song (the song itself is not included).
-- Workflows: tests on Linux and on a Mac with Apple silicon; `film` draws a film on many of GitHub's machines.
+- Workflows: tests on Linux and on a Mac with Apple silicon; `film` draws a film on many of GitHub's machines; `release` makes a release of each version.
