@@ -16,6 +16,7 @@ No Blender, no account, no API key.</p>
   <a href="#how-to-ask">How to ask</a> ·
   <a href="#how-long-it-takes">How long it takes</a> ·
   <a href="#what-it-cannot-do">What it cannot do</a> ·
+  <a href="#what-has-been-tried">What has been tried</a> ·
   <a href="references/scenes.md">Scenes</a> ·
   <a href="README.ja.md">日本語</a>
 </p>
@@ -110,9 +111,27 @@ None of these ideas is new. What is here is a small engine (Rust, no libraries b
 
 - It is slow, as shown above.
 - No people, animals or 3D models from elsewhere. Shapes are boxes, balls, discs, words, extruded outlines and things turned on a lathe.
-- It makes no music. Bring a song you may use.
+- It makes no music itself. Bring a song you may use, or let Claude make one: see [Music](#music).
 - The typefaces that come with it have Latin letters only.
-- Windows, Macs with Intel processors and Linux on ARM have not been tried.
+
+## Music
+
+A film is cut to a song, and there are two ways to get one:
+
+- **A file you have.** Give it to Claude: WAV, MP3, M4A, FLAC and OGG have been tried.
+- **Made in the same conversation.** Connect [Suno](https://suno.com) to Claude and ask for the song and the film together. Claude has the song made,
+  measures where its bars and blows fall, and cuts the film to them. [films/no-gpu](films/no-gpu/src/main.rs) was made so. It uses credits of your
+  Suno account, and whether you may publish the song is a matter of your plan there.
+
+## What has been tried
+
+Not tried does not mean that it fails: nobody has looked yet. If you do, [tell us](https://github.com/kajisho5/3d-video-skill/issues).
+
+| | Tried | Not tried |
+|---|---|---|
+| Where you ask | Claude Code in the cloud, from the Claude app on a phone | The ordinary chat of the Claude app, and other agents that read a `SKILL.md`, such as Codex or Gemini CLI |
+| Music | Suno, connected to Claude; song files | Other music services and music software, connected to Claude. A song exported from them comes in as a file |
+| Computers | Linux on x86-64; Macs with Apple silicon (tests on GitHub's machines) | Windows, Macs with Intel processors, Linux on ARM |
 
 ## Drawing on GitHub's machines
 

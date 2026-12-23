@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 - 2026-12-23
 
 The first version.
 
@@ -8,5 +8,7 @@ The first version.
 - `still`, `sheet`, `check`, `render`, and `plan`, `pieces`, `join` for drawing on many machines.
 - `beats`: the tempo of a song, where its bars begin and how strong each is.
 - `tools/fonts.py`: any typeface for words and solid letters, Japanese too.
+- A song made with Suno in the same conversation was tried; what else was tried, and what was not, is in the [README](https://github.com/kajisho5/3d-video-skill#what-has-been-tried).
 - The example `films/hello`, and the skill itself: `SKILL.md` with `references/`.
-- Workflows: tests on Linux and on a Mac with Apple silicon; `film` draws a film on many of GitHub's machines.
+- `films/no-gpu`: a film of 46 seconds with 33 shots, cut to a dubstep song (the song itself is not included).
+- Workflows: tests on Linux and on a Mac with Apple silicon; `film` draws a film on many of GitHub's machines; `release` makes a release of each version.

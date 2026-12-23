@@ -1,0 +1,41 @@
+# A release for each version: when the version in Cargo.toml has no release yet and CHANGELOG.md has a heading for it,
+# this makes the tag and the release, with that part of CHANGELOG.md as its text.
+# To release: raise `version` in Cargo.toml, put a heading `## 1.2.3 - 2026-01-31` over the lines under Unreleased, merge.
+name: release
+on:
+  push:
+    branches: [main]
+    paths: [Cargo.toml, CHANGELOG.md, .github/workflows/release.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: release
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Make the release, if this version has none
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml)
+          [ -n "$version" ] || { echo "::error::Cargo.toml has no line version = \"...\""; exit 1; }
+          if gh release view "v$version" --json url --jq .url 2>/dev/null; then
+            echo "v$version is released already"
+            exit 0
+          fi
+          awk -v v="$version" '/^## /{on = ($2 == v); next} on' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"; then
+            echo "::error::CHANGELOG.md has nothing under a heading for $version: write '## $version - <date>' over its lines"
+            exit 1
+          fi
+          gh release create "v$version" --target "$GITHUB_SHA" --title "v$version" --notes-file "$RUNNER_TEMP/notes.md"

@@ -11,6 +11,12 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  changelog:
+    if: github.event_name == 'pull_request'
+    uses: kajisho5/Velisa/.github/workflows/changelog-check.yml@4131b0b9811bb0cf7611897e6119010abee160d8 # main, 2026-12-22
+    with:
+      version-file: Cargo.toml
+      version-pattern: '^version = "(.*)"$'
   test:
     strategy:
       fail-fast: false

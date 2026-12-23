@@ -17,7 +17,9 @@ says what is missing. Without its light, surfaces and denoiser everything still 
 
 - It is slow: a second of film takes minutes on 4 cores (see [Time](#time)). Say how long the film will take before you draw it.
 - Shapes are boxes, balls, discs, words, extruded outlines and things turned on a lathe. No people, no loaded 3D models, no cloth or water.
-- It makes no music. Ask for a song the user may use, or make the film silent.
+- It makes no music itself. Ask for a song the user may use, make one with a music service that is connected (Suno was tried, others were
+  not), or make the film silent. For such a song ask for a steady tempo and say how many beats a minute, as `beats` needs one; ask the
+  user before anything that uses up their credits; and keep the song out of a public repository.
 - The typefaces that come with it have Latin letters only. Others, Japanese too, take one command: see "Typefaces" in
   [references/scenes.md](references/scenes.md).
 

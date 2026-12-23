@@ -33,4 +33,4 @@ After a change to what is drawn, look at `sheet` before and after. After a chang
 - Comments, commit messages and documents are in English; only `README.ja.md` is in Japanese.
 - Actions in workflows are pinned to a commit, with the version beside it.
 - What comes from others goes into `THIRD_PARTY.md` with its licence. No names or logos of others in examples.
-- A change that a user notices gets a line in `CHANGELOG.md`.
+- A change that a user notices gets a line in `CHANGELOG.md`, under `## Unreleased`. To release, raise `version` in `Cargo.toml` and turn that heading into `## 1.2.3 - <date>`: `release.yml` does the rest after the merge.
