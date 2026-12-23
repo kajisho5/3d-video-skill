@@ -4,6 +4,11 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 for tool in curl unzip ffmpeg cargo; do command -v "$tool" > /dev/null || { echo "setup: $tool is needed and was not found" >&2; exit 1; }; done
+# (on a Mac the denoiser takes TBB from here, and from nowhere else)
+if [ "$(uname -s) $(uname -m)" = "Darwin arm64" ] && [ ! -e /opt/homebrew/opt/tbb/lib/libtbb.12.dylib ]; then
+  echo "setup: the denoiser needs TBB from Homebrew: brew install tbb" >&2
+  exit 1
+fi
 cd assets
 
 get() { # <file> <address>
