@@ -15,6 +15,7 @@ No Blender, no account, no API key.</p>
   <a href="#getting-started"><b>Getting started</b></a> ·
   <a href="#how-to-ask">How to ask</a> ·
   <a href="#how-long-it-takes">How long it takes</a> ·
+  <a href="#what-it-saves">What it saves</a> ·
   <a href="#what-it-cannot-do">What it cannot do</a> ·
   <a href="#what-has-been-tried">What has been tried</a> ·
   <a href="references/scenes.md">Scenes</a> ·
@@ -94,6 +95,22 @@ It is slow. Measured with the first shot of the example on one computer with 4 c
 
 Other shots take more or less, and the first frames of a run take longer. More cores help. So do [GitHub's machines](#drawing-on-githubs-machines): ten of them drew the
 whole example (14.4 seconds, 1080x1080) in 12 minutes.
+
+## What it saves
+
+Drawing uses no tokens, however long the film is. Writing it does. The same request, a six second teaser in which a date falls in, went once to a Claude
+with this skill and once to one without it. Both were the same model, new to the task, and stopped at a coarse draft of 540x540:
+
+| | With the skill | Without it |
+|---|---|---|
+| Tokens written | 31,000 | 77,000 |
+| Tokens read for the first time | 162,000 | 492,000 |
+| Tokens read again, from the cache | 2.8 million | 3.2 million |
+| Time | 12 min | 41 min |
+| Code written | 123 lines | 403 lines, a renderer of its own among them |
+
+It was one try each, so take this as a hint. While the second one worked, the computer was drawing another film too, which cost it time. Both films were good:
+Claude can write a renderer by itself. The skill saves writing it again for each film.
 
 ## How it works
 
