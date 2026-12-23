@@ -119,6 +119,13 @@ fn named<'a, T>(all: &'a HashMap<String, T>, what: &str, name: &str) -> &'a T {
     })
 }
 
+/// a letter the typeface does not have would be left out without a word
+fn must_have(font: &Font, text: &str) {
+    for c in text.chars() {
+        assert!(font.g.contains_key(&(c as u32)), "the typeface has no {c:?} (in {text:?}): tools/fonts.py makes others");
+    }
+}
+
 /// Making things, once, before the film begins.
 impl Kit {
     pub fn new(assets: &Path, folder: &Path, wide: f32) -> Kit {
@@ -136,12 +143,14 @@ impl Kit {
     }
     /// Words as one solid: `high` is a capital's height, `deep` its thickness. They stand on y = 0, their middle at x = 0.
     pub fn words(&mut self, name: &str, face: usize, text: &str, high: f32, deep: f32) {
+        must_have(&self.fonts[face], text);
         let mut t = Tris::default();
         let w = self.fonts[face].words(text, high, deep, high * 0.045, 0., &mut t);
         self.add(name, t, w)
     }
     /// Big words or a number with wide, soft edges that catch the light.
     pub fn soft(&mut self, name: &str, text: &str, high: f32, deep: f32) {
+        must_have(&self.fonts[HEAVY], text);
         let mut t = Tris::default();
         let w = self.fonts[HEAVY].soft(text, high, deep, high * 0.097, high * 0.055, 0.005, &mut t);
         self.add(name, t, w)
@@ -176,6 +185,7 @@ impl Kit {
     }
     /// One or two words to be printed on the faces of a box: `mat.print(kit.printed("play"))`.
     pub fn print(&mut self, name: &str, first: &str, second: &str) {
+        [first, second].iter().for_each(|text| must_have(&self.fonts[BOLD], text));
         self.printed.insert(name.into(), self.prints.len());
         let p = keycap(&self.fonts[BOLD], 512, first, second);
         self.prints.push(p);
@@ -207,9 +217,7 @@ impl Kit {
     /// Words over the picture, letter after letter. `t` is the time in the shot.
     pub fn say(&self, s: &mut Scene, t: f32, w: Say) {
         let font = &self.fonts[w.face];
-        for c in w.text.chars() {
-            assert!(font.g.contains_key(&(c as u32)), "the typeface has no {c:?} (in {:?}): tools/fonts.py makes others", w.text);
-        }
+        must_have(font, w.text);
         let size = w.size.min((self.wide - 2. * MARGIN) / width(font, w.text, 1., w.track));
         let k = size / font.cap;
         let (letters, wide) = font.layout(w.text, w.track * font.em);
@@ -280,5 +288,18 @@ impl Scene {
     /// A round plate or a coin, lying flat: `half` its thickness; `hole` is the hole in it, in parts of the radius (0: none).
     pub fn round(&mut self, at: V3, turn: M3, radius: f32, half: f32, hole: f32, mat: Mat) {
         self.objs.push(Obj { shape: Shape::Disc(hole), x: xf(at, turn, v(radius, half, radius)), mat })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn kit() -> Kit {
+        Kit::new(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../assets"), Path::new("."), 1080.)
+    }
+    #[test]
+    #[should_panic(expected = "the typeface has no 'う' (in \"う\")")]
+    fn a_solid_word_does_not_lose_a_letter_in_silence() {
+        kit().words("word", BOLD, "う", 1., 0.3);
     }
 }
