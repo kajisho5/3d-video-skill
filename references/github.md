@@ -36,6 +36,7 @@ gh api "$R/releases/assets/ASSET_ID" -H 'Accept: application/octet-stream' > my-
 ```
 
 Compare the size, add the sound with the command above, look at the film, and then delete the draft: `gh api -X DELETE "$R/releases/RELEASE_ID"`.
+Claude's cloud machine is refused that: tell the user to delete it on the Releases page of the repository. Until then nobody else sees it.
 
 ## By hand
 
