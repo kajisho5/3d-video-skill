@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The README says how many tokens a film took with the skill and without it.
+
 ## 0.1.0 - 2026-12-23
 
 The first version.
