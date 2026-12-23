@@ -11,6 +11,7 @@ To make a film, read [SKILL.md](SKILL.md). This file is for changing the engine,
 | `brand/`, `docs/images/` | icon, wordmark, picture of the README: made by `tools/pictures.sh` and `tools/wordmark.py`. `compare.webp` is the record of one measurement and is not made again |
 | `assets/fonts/` | outlines of typefaces, made by `tools/fonts.py`. The rest of `assets/` comes from `setup.sh` and stays out of git |
 | `references/` | what SKILL.md points to |
+| `docs/DESIGN.md` | what was decided and why, and ideas for what comes next. Read it before a new feature; nothing listed there is approved |
 
 ## Before a push
 
