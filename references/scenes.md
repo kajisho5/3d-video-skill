@@ -41,6 +41,7 @@ A shot is called twice for each frame, when the shutter opens and when it closes
 
 `v(x, y, z)`: x to the right, y up, z towards the camera. The floor is y = 0, a big letter is about 1 high, angles are radians (`PI`, `TAU`).
 Turns: `M3::I` (none), `M3::rx(a)`, `M3::ry(a)`, `M3::rz(a)`, `M3::rot(axis, a)`; `a.mm(&b)` turns by b, then by a.
+`m.mul(p)` turns a point: a thing of several parts is put together as `at + m.mul(part)`, each part turned by `m`.
 
 ## Shapes
 
@@ -73,7 +74,7 @@ Thousands of cubes are fine: a scene with many things is hardly slower than one 
 | `black_glass()` | black, sharp reflections. On the dark floor only its edges show |
 | `stone(0.3)` | concrete, 0.1 dark to 0.4 light |
 | `rust_to(colour(..), front)` | rust that becomes enamel: along the shape's own x axis all before `front` is enamel. Move `front` with time |
-| `glow(colour(..), 4.)` | shines and is nothing else. Put a `s.bulb(at, 0.1, light)` there to light what is near |
+| `glow(colour(..), 4.)` | shines and is nothing else. It lights nothing by itself: put a `bulb` or a `lamp` there |
 | `disc()` | the side of a CD that is read, for `s.round` |
 | `plain(colour(..), 0.5)` | nothing but a colour. Looks like a computer's: use it for small things |
 
@@ -86,8 +87,10 @@ Thousands of cubes are fine: a scene with many things is hardly slower than one 
   and a tall one), `ROOF` (a cloth of light above), `WARM` (a warm roof and tubes), `SOFT` (from all sides). `bright`: 0.1 dark, 0.2 usual, 1 day.
   `turn`, in radians, decides where the reflections run over the edges: try some.
 - `s.lamps()`: five soft lamps round the middle of the stage. Nearly always wanted.
-- `s.lamp(at, to, wide, high, light)`: one more; `light` like `v(20., 19., 18.)`. The larger, the softer its shadows.
-- `s.bulb(at, size, light)`: a small light that is not seen itself.
+- `s.lamp(at, to, wide, high, light)`: one more, that shines from `at` towards `to`; `light` like `v(20., 19., 18.)`. The larger, the softer its shadows
+  and the more light. For a desk lamp or a spot from above too.
+- `s.bulb(at, size, light)`: a small square light that is not seen itself. It shines to the front and to the back only, not down or sideways, and what it
+  gives grows with the square of `size`: at 0.1 it takes a `light` in the hundreds to be a lamp.
 
 `s.lights.clear()` and fewer lamps give a darker, harder picture.
 
@@ -101,7 +104,8 @@ a thing, 20 flattens, 50 exaggerates. Its fields can be changed: `lens` (0.012; 
 - `fit(cam, &points, x0, x1, k.wide)`: moves the camera until the points lie between two columns of the frame.
 - `place(&cam, point, k.wide)`: where a point is seen, for words that belong to a thing: `Some((x, y, pixels_in_one_unit))`.
 
-In a square picture a subject about 2.6 wide fills the frame at a distance of 5 with a `fov` of 34.
+In a square picture a subject about 2.6 wide fills the frame at a distance of 5 with a `fov` of 34. Words need the lowest third: aim so that the
+subject stands at two thirds of the height, as in the shot above, by looking at a point near its middle or lower.
 
 ## Movement
 
@@ -109,8 +113,8 @@ All are functions of `t`; `land`, `t0` are moments of the shot. Put them on beat
 
 | | |
 |---|---|
-| `fall(t, land, up)` | height of a thing that lands at `land` and bounces: `up` 0.2 for steel, 2 for a ball |
-| `toss(i, from, speed, r, t - land)` | a small box thrown over the floor: gives (where, how turned). `i` makes each different |
+| `fall(t, land, up)` | height of a thing that lands at `land` and bounces: `up` 0.2 for steel, 2 for a ball. It is 1.2 high half a second before it lands and 4.9 a whole one: if the shot begins later than that, the thing hangs in the picture at the cut. Then use `2.5 * fall(...)`, or let the shot begin earlier |
+| `toss(i, from, speed, r, t - land)` | a small box thrown over the floor: gives (where, how turned). `i` makes each different. For cubes: a flat thing may come to rest on its edge |
 | `hit(t, t0, k)` | 1 at `t0`, then dying away; `k` 4 slow, 14 quick. For flashes, glows, shakes |
 | `key(t, &[(0., a), (0.8, b), (1.6, c)])` | a smooth way through points, at rest at both ends |
 | `smooth(a, b, t)` | 0 before a, 1 after b, soft at both ends; `lin` is the same without softness |
@@ -170,8 +174,8 @@ the tool again. Japanese characters come out about a fifth higher than `size`. U
 
 | | |
 |---|---|
-| `flash` | 0 to 1, a burst of light: `0.35 * hit(t, land, 14.)`; 0.9 for the last blow |
-| `fade` | 1, down to 0 for black: `1. - smooth(5.4, 7.2, t)` at the end |
+| `flash` | 0 to 1, a burst of light: `0.35 * hit(t, land, 14.)`; 0.9 for the last blow of a bright picture. Over a dark one it is a grey veil: 0.2 |
+| `fade` | 1, down to 0 for black: `1. - smooth(5.4, 7.2, t)` at the end. Words over the picture are not darkened: let their `to` end with it |
 | `low`, `lows`, `lowr` | how much darker the foot of the picture is, from where to where (0 top, 1 bottom), and how much of that is taken back at the right |
 | `high`, `highs` | the same for the top |
 | `exp` | brightness, 1 |

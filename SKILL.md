@@ -27,10 +27,11 @@ says what is missing. Without its light, surfaces and denoiser everything still 
    ones, from the user or their files. Do not invent, round up or decorate them. Ask only for what you cannot find out.
 2. **Find the beat.** `cargo run --release -p hello -- beats song.mp3` prints the tempo, where bars begin and how strong each is.
    A shot belongs where the strength changes. Which beat begins a bar is a guess: if the numbers look a beat off, say so and let the
-   user listen. Without a song choose a tempo all the same (150 beats a minute: a bar is 1.6 s) and cut to that.
+   user listen. Without a song choose a tempo all the same and cut to that: 150 beats a minute makes bars of 1.6 s. If the length is fixed, choose one whose
+   bars fill it: 6 s are 3 bars at 120.
 3. **Write a table of shots** before any code: bars and seconds, what is seen, the one surprise, the beat it falls on, the words. Every
    shot lasts whole bars. A thing of one shot should lead into the next: it rolls on, falls through, becomes something else.
-4. **Copy the example:** `cp -r films/hello films/my-film`, then set `name = "my-film"` in its `Cargo.toml`. From here on the film is
+4. **Copy the example:** `cp -r films/hello films/my-film && rm -rf films/my-film/out`, then set `name = "my-film"` in its `Cargo.toml`. From here on the film is
    `cargo run --release -p my-film -- <command>`. Read `films/hello/src/main.rs` (short, all you need to begin) and
    [references/scenes.md](references/scenes.md) (every shape, material, light, movement and setting).
 5. **Write a shot, then look at it.** `still 2.6,3.1 --size 540x540 --rays 3` draws those moments of the film to `films/my-film/out/`.
@@ -38,7 +39,7 @@ says what is missing. Without its light, surfaces and denoiser everything still 
    words clear of the subject? Repair, look again, go on to the next shot. `sheet --size 360x360 --rays 4` shows all shots on one picture.
 6. **Run `check`** until it says "nothing wrong". It finds words that are too small for a phone, gone too soon or at the edge, and things
    that appear inside a frame. It cannot see whether a picture is good.
-7. **Draw a draft:** `render --size 540x540 --rays 3 --song song.mp3`. Look at several frames in a row round every blow
+7. **Draw a draft:** `render --size 540x540 --rays 3 --song song.mp3` (without `--song` it is silent), in the background: 6 s take about 3 minutes. Look at several frames in a row round every blow
    (`still` with moments 0.03 s apart), as stills hide bad movement. Show the user the draft and say that it is coarse on purpose.
 8. **Draw the film:** `render --song song.mp3`, in the background; it prints how many minutes are left. Long films go faster on
    GitHub's machines: see [references/github.md](references/github.md).
@@ -53,9 +54,10 @@ says what is missing. Without its light, surfaces and denoiser everything still 
 5. Surfaces that hold up close to the camera: `enamel`, `stone`, `brushed`, not `plain` boxes.
 6. Words a phone can show: few in a line, large ones a word or three.
 7. Rest at the end: at least 8 seconds after the last blow, each line there long enough to be read twice, then slowly dark, and about a
-   second of silent black.
+   second of silent black. In a film of a few seconds give the rest a third of it and the black a few frames.
 8. For X, a square (1080x1080) shows largest on a phone. Keep the bottom edge and the corners free: the player's buttons are there.
-9. Look at every picture before you go on. Stopped anywhere, a film should be a poster.
+9. Look at every picture before you go on. Stopped anywhere, a film should be a poster, and its first frame
+   above all: it is what stands there before the film plays. Words that begin at `from: -0.4` are all there in it.
 10. No names or logos of others as if they were the user's.
 
 ## Commands
