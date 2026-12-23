@@ -14,7 +14,8 @@ cd assets
 get() { # <file> <address>
   [ -s "$1" ] && return
   mkdir -p "$(dirname "$1")"
-  curl -fsSL --retry 4 --retry-delay 3 --max-time 600 -o "$1.part" "$2" && mv "$1.part" "$1"
+  # (a server that falls silent is asked again after 20 seconds)
+  curl -fsSL --connect-timeout 20 --speed-limit 1000 --speed-time 20 --retry 4 --retry-delay 3 --max-time 600 -o "$1.part" "$2" && mv "$1.part" "$1"
 }
 light() { get "light/$1.hdr" "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/$1_2k.hdr"; }
 surface() {
