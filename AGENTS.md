@@ -8,7 +8,7 @@ To make a film, read [SKILL.md](SKILL.md). This file is for changing the engine,
 |---|---|
 | `engine/` | the renderer, crate `film`: `bvh`, `rt` (light), `settle` (frames help one another), `post` (finish, words, denoiser), `maps` (light and surfaces), `font` (outlines and shapes), `motion`, `kit` (what a scene is made of), `beats`, `film` (commands) |
 | `films/hello/` | the example every film is copied from |
-| `brand/`, `docs/images/` | icon, wordmark, picture of the README: made by `tools/pictures.sh` and `tools/wordmark.py` |
+| `brand/`, `docs/images/` | icon, wordmark, picture of the README: made by `tools/pictures.sh` and `tools/wordmark.py`. `compare.webp` is the record of one measurement and is not made again |
 | `assets/fonts/` | outlines of typefaces, made by `tools/fonts.py`. The rest of `assets/` comes from `setup.sh` and stays out of git |
 | `references/` | what SKILL.md points to |
 

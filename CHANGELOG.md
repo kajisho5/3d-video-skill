@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- The README says how many tokens a film took with the skill and without it.
+- The README says how many tokens a film took with the skill and without it, and shows both films side by side.
 
 ## 0.1.0 - 2026-12-23
 
