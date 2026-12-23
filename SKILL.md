@@ -15,7 +15,7 @@ says what is missing. Without its light, surfaces and denoiser everything still 
 
 ## Say first what it cannot do
 
-- It is slow: a second of film takes minutes (see [Time](#time)). Say how long the film will take before you draw it.
+- It is slow: a second of film takes minutes on 4 cores (see [Time](#time)). Say how long the film will take before you draw it.
 - Shapes are boxes, balls, discs, words, extruded outlines and things turned on a lathe. No people, no loaded 3D models, no cloth or water.
 - It makes no music. Ask for a song the user may use, or make the film silent.
 - The typefaces that come with it have Latin letters only. Others, Japanese too, take one command: see "Typefaces" in
@@ -74,14 +74,15 @@ fast, softer), `--song <file>`, `-o <file or folder>`. Without a command the pro
 
 ## Time
 
-Measured with the example on 4 cores of a 2.1 GHz Xeon:
+Measured with the first shot of the example on 4 cores of a 2.3 GHz Xeon:
 
 | | one frame | a minute of film at 30 frames a second |
 |---|---|---|
-| 1080x1080, 6 rays | 7.6 s | about 3 h 50 min |
-| 540x540, 3 rays (draft) | 1.5 s | about 45 min |
+| 1080x1080, 6 rays | 4.9 s | about 2 h 30 min |
+| 540x540, 3 rays (draft) | 1.1 s | about 30 min |
 
-More cores help in proportion. Measure the film at hand with `render --from 2 --to 2.5` before you promise a time.
+The first three frames of a run take as long as five or six later ones, and shots differ. Measure the film at hand before you promise a time: how much longer
+`render --from 2 --to 2.5` takes than `render --from 2 --to 2.1` is the time of 12 frames.
 
 ## What goes wrong
 

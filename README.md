@@ -80,14 +80,14 @@ Python.
 
 ## How long it takes
 
-It is slow. Measured with the example on one computer with 4 cores (Intel Xeon, 2.1 GHz):
+It is slow. Measured with the first shot of the example on one computer with 4 cores (Intel Xeon, 2.3 GHz):
 
 | | one frame | a minute of film, 30 frames a second |
 |---|---|---|
-| 1080x1080, 6 rays (the film) | 7.6 s | about 3 h 50 min |
-| 540x540, 3 rays (a draft) | 1.5 s | about 45 min |
+| 1080x1080, 6 rays (the film) | 4.9 s | about 2 h 30 min |
+| 540x540, 3 rays (a draft) | 1.1 s | about 30 min |
 
-More cores help. So do [GitHub's machines](#drawing-on-githubs-machines).
+Other shots take more or less, and the first frames of a run take longer. More cores help. So do [GitHub's machines](#drawing-on-githubs-machines).
 
 ## How it works
 
