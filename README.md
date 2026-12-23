@@ -87,7 +87,8 @@ It is slow. Measured with the first shot of the example on one computer with 4 c
 | 1080x1080, 6 rays (the film) | 4.9 s | about 2 h 30 min |
 | 540x540, 3 rays (a draft) | 1.1 s | about 30 min |
 
-Other shots take more or less, and the first frames of a run take longer. More cores help. So do [GitHub's machines](#drawing-on-githubs-machines).
+Other shots take more or less, and the first frames of a run take longer. More cores help. So do [GitHub's machines](#drawing-on-githubs-machines): ten of them drew the
+whole example (14.4 seconds, 1080x1080) in 12 minutes.
 
 ## How it works
 

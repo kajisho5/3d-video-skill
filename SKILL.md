@@ -42,7 +42,7 @@ says what is missing. Without its light, surfaces and denoiser everything still 
 7. **Draw a draft:** `render --size 540x540 --rays 3 --song song.mp3` (without `--song` it is silent), in the background: 6 s take about 3 minutes. Look at several frames in a row round every blow
    (`still` with moments 0.03 s apart), as stills hide bad movement. Show the user the draft and say that it is coarse on purpose.
 8. **Draw the film:** `render --song song.mp3`, in the background; it prints how many minutes are left. Long films go faster on
-   GitHub's machines: see [references/github.md](references/github.md).
+   GitHub's machines (14 s of film in 12 minutes on ten of them): see [references/github.md](references/github.md).
 9. **Check the file, not the plan:** length and size with `ffprobe`, and some frames taken from the MP4 itself, the last one too.
 
 ## What makes a film good
