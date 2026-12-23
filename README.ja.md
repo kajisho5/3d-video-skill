@@ -1,0 +1,122 @@
+<p align="center"><img src="brand/icon.png" width="128" alt="3d-video-skill のアイコン"></p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="brand/wordmark-white.svg">
+    <img src="brand/wordmark-black.svg" height="48" alt="3d-video-skill">
+  </picture>
+</p>
+
+<p align="center"><b>GPUなし・無料で、Claudeに3D動画を作らせられる。</b><br>
+Claudeが映像をコードで書き、このプログラムが光を1本ずつたどって、普通のCPUで全コマを描きます。<br>
+Blenderもアカウント登録もAPIキーも要りません。</p>
+
+<p align="center">
+  <a href="#使い始め"><b>使い始め</b></a> ·
+  <a href="#claudeへの頼み方">Claudeへの頼み方</a> ·
+  <a href="#かかる時間">かかる時間</a> ·
+  <a href="#できないこと">できないこと</a> ·
+  <a href="references/scenes.md">場面の書き方（英語）</a> ·
+  <a href="README.md">English</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/kajisho5/3d-video-skill/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/kajisho5/3d-video-skill/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="ライセンス: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
+</p>
+
+![見本の動画の1コマ。このプログラムが描いたもの](docs/images/hello.jpg)
+
+<p align="center"><sub>見本（<a href="films/hello/src/main.rs">films/hello</a>）の1コマ。プログラムが描いたままの絵です。</sub></p>
+
+## 使い始め
+
+必要なものは、[Claude Code](https://code.claude.com/docs)、[Rust](https://rustup.rs) 1.88以降、ffmpeg、curl、unzipです。Linux（x86-64）か、AppleシリコンのMacで動きます。
+Macでは先に `brew install ffmpeg tbb` を実行します。
+
+```bash
+git clone https://github.com/kajisho5/3d-video-skill ~/.claude/skills/3d-video-skill
+cd ~/.claude/skills/3d-video-skill
+./setup.sh
+```
+
+`setup.sh` は、撮影された光、実物を取り込んだ質感、デノイザー（絵のざらつきを取るライブラリ）を、最初に1度だけダウンロードします（112MB）。次のコマンドで、描けるか確かめられます。
+
+```bash
+cargo run --release -p hello -- still 2.6
+```
+
+絵は `films/hello/out/` にできます。
+
+## Claudeへの頼み方
+
+Claude Codeで、何のための動画か、何を必ず入れるか、どの曲を使ってよいかを伝えます。
+
+> 5月12日の見学会の予告動画を15秒で作って。日付が重い赤い文字になって、`song.mp3` の拍に合わせて落ちてくる。X用の正方形で。
+
+> 講演のオープニングを3Dで。16:9、8秒、音なし。題名は「Light, slowly」。鉄と石の、静かな感じで。
+
+> この3つの測定結果を動画にして。数字は `results.csv` から取って、丸めないで。
+
+Claudeは、曲の拍を調べ、場面の表を作り、1場面ずつ書いては自分の目で絵を確かめ、粗い下書きを見せてから、本番を描きます。
+
+## コマンド
+
+動画は、1本ごとに小さなプログラムになっています。`hello` は見本です。`cargo run --release -p hello -- <コマンド>` の形で使います。
+
+| | |
+|---|---|
+| `still 2.6,6.05` | その秒の絵 |
+| `sheet` | 全場面のいくつかの瞬間を、1枚に並べた絵 |
+| `check` | 文字の大きさと表示時間は足りるか、画面からはみ出ていないか |
+| `render --song song.mp3` | 動画 |
+| `beats song.mp3` | 曲の速さ、小節の始まり、小節ごとの強さ |
+| `plan`、`pieces`、`join` | 動画を分けて、何台もの計算機で描く |
+
+絵の設定は `--size 1920x1080 --fps 30 --rays 6` で変えます。コマンドなしで実行すると、使い方を全部表示します。
+
+日本語などの書体は、`tools/fonts.py` にフォントファイルと必要な文字を渡して作ります（[手順](references/scenes.md#typefaces)、英語）。Pythonが必要なのは、この道具だけです。
+
+## かかる時間
+
+遅いです。見本の動画を、4コアの計算機1台（Intel Xeon、2.1GHz）で測った値です。
+
+| | 1コマ | 動画1分（毎秒30コマ） |
+|---|---|---|
+| 1080x1080、光6本（本番） | 7.6秒 | 約3時間50分 |
+| 540x540、光3本（下書き） | 1.5秒 | 約45分 |
+
+コアが多いほど速くなります。[GitHubの計算機](#githubの計算機で描く)に分ける方法もあります。
+
+## しくみ
+
+- カメラから場面へ光線を飛ばし、面から面へ、光に行き着くまでたどります。やわらかい影も、映り込みも、照り返しも、ごまかしなしで出ます。
+- 隣り合うコマが助け合います。あるコマで調べた点の明るさを、次のコマでも使います。だから1画素あたり数本の光線で足り、残ったざらつきは [Open Image Denoise](https://www.openimagedenoise.org) が取ります。
+- 光は撮影された本物のスタジオの光、傷・指紋・さび・コンクリートは本物を取り込んだものです。
+- 動くものは、シャッターが開いている間を描くので、本物のカメラのようにぶれます。
+- 同じ動画は、何スレッドで描いても、1ビットも違わない同じ絵になります。
+
+どれも新しい考えではありません。ここにあるのは、Claudeが書きやすく、自分で確かめられるようにした小さな描画プログラムです（Rust製、標準ライブラリだけ）。
+
+## できないこと
+
+- 遅いです。上の表のとおりです。
+- 人物や動物、よそで作った3Dモデルは出せません。形は、箱・球・円盤・文字・輪郭の押し出し・ろくろで回した形です。
+- 曲は作りません。使ってよい曲を用意してください。
+- 付属の書体は英数字だけです。
+- Windows、IntelのMac、ARMのLinuxでは試していません。
+
+## GitHubの計算機で描く
+
+スマホだけでもできます。公開リポジトリなら無料で、同時に20台まで使えます。
+
+1. このリポジトリをForkし、自分のほうでActionsを有効にします（**Actions** タブで1度だけ聞かれます）。
+2. 自分の動画を `films/` に入れます。Claudeに頼んでもかまいません。
+3. **Actions** → **film** → **Run workflow** で、動画の名前・台数・大きさを入れて始めます。
+4. できた動画は、その実行ページのいちばん下、**Artifacts** にあります。
+
+公開リポジトリの中身は、曲も含めて誰でも見られます。手元で音を付ける方法は [references/github.md](references/github.md)（英語）にあります。
+
+## ライセンス
+
+[MIT](LICENSE) です。ほかの人が作ったものは [THIRD_PARTY.md](THIRD_PARTY.md) にまとめてあります。作った動画は、作った人のものです。
