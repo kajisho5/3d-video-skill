@@ -1,0 +1,150 @@
+# Draws a film of this repository on many of GitHub's machines at once: Actions -> film -> Run workflow.
+# The film is at the end of the run's page, under Artifacts.
+name: film
+on:
+  workflow_dispatch:
+    inputs:
+      film:
+        description: The film, as it is called in its Cargo.toml
+        default: hello
+        required: true
+      machines:
+        description: How many machines (20 at once is what a free account gets)
+        default: '10'
+        required: true
+      size:
+        description: How large the picture is
+        default: 1080x1080
+        required: true
+      fps:
+        description: How many pictures a second
+        default: '30'
+        required: true
+      rays:
+        description: How much light is followed for each pixel
+        default: '6'
+        required: true
+      song:
+        description: The sound, a file of this repository (empty for none)
+        default: ''
+        required: false
+permissions:
+  contents: read
+env:
+  FILM: ${{ inputs.film }}
+  HOW: --size ${{ inputs.size }} --fps ${{ inputs.fps }} --rays ${{ inputs.rays }}
+defaults:
+  run:
+    shell: bash
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      jobs: ${{ steps.plan.outputs.jobs }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg > /dev/null
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            assets/light
+            assets/surfaces
+            assets/denoiser
+          key: assets-${{ runner.os }}-${{ hashFiles('setup.sh') }}
+      - run: ./setup.sh
+      # (one program for all machines, whose processors are not all the same)
+      - run: cargo build --release -p "$FILM"
+        env:
+          RUSTFLAGS: -C target-cpu=x86-64-v3
+      - name: Is the film right, and does it draw?
+        run: |
+          [ -z "$SONG" ] || [ -f "$SONG" ] || { echo "::error::$SONG is not in this repository"; exit 1; }
+          read -ra how <<< "$HOW"
+          "./target/release/$FILM" check "${how[@]}"
+          "./target/release/$FILM" still 0 --size 64x64 --rays 1 -o "$RUNNER_TEMP"
+        env:
+          SONG: ${{ inputs.song }}
+      - id: plan
+        run: |
+          read -ra how <<< "$HOW"
+          "./target/release/$FILM" plan "$MACHINES" "${how[@]}" | sed 's/^/jobs=/' >> "$GITHUB_OUTPUT"
+        env:
+          MACHINES: ${{ inputs.machines }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: program
+          path: target/release/${{ inputs.film }}
+          retention-days: 3
+  draw:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      # (a machine that fails can be started again alone: Re-run failed jobs)
+      fail-fast: false
+      matrix:
+        job: ${{ fromJson(needs.plan.outputs.jobs) }}
+    name: draw ${{ matrix.job.id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg > /dev/null
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            assets/light
+            assets/surfaces
+            assets/denoiser
+          key: assets-${{ runner.os }}-${{ hashFiles('setup.sh') }}
+      - run: ./setup.sh
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: program
+          path: target/release
+      - run: |
+          chmod +x "target/release/$FILM"
+          read -ra how <<< "$HOW"
+          read -ra pieces <<< "$PIECES"
+          "./target/release/$FILM" pieces "${pieces[@]}" "${how[@]}" -o pieces
+        env:
+          PIECES: ${{ matrix.job.pieces }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pieces-${{ matrix.job.id }}
+          path: pieces/*.mkv
+          retention-days: 3
+  join:
+    needs: draw
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg > /dev/null
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: program
+          path: target/release
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: pieces-*
+          path: pieces
+          merge-multiple: true
+      - run: |
+          chmod +x "target/release/$FILM"
+          read -ra how <<< "$HOW"
+          "./target/release/$FILM" join pieces "${how[@]}" ${SONG:+--song "$SONG"} -o "$FILM.mp4"
+          ffprobe -v error -show_entries stream=codec_name,width,height,avg_frame_rate,nb_frames -show_entries format=duration,size -of default=nw=1 "$FILM.mp4" | tee -a "$GITHUB_STEP_SUMMARY"
+        env:
+          SONG: ${{ inputs.song }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: ${{ inputs.film }}.mp4
+          # (the film itself, not a .zip: a phone plays it at once)
+          archive: false
+          retention-days: 30
